@@ -37,5 +37,12 @@ jobs:
         env:
           CI: true
 
+      # Publishes via npm Trusted Publishing (OIDC) — no long-lived token.
+      # Requires a configured trusted publisher for this package on npmjs.com
+      # and the `id-token: write` permission above. npm >= 11.5.1 is needed for
+      # OIDC, so we upgrade npm before publishing. Provenance is attached
+      # automatically when publishing through a trusted publisher.
       - name: Publish on NPM
-        run: echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > .npmrc && npm publish
+        run: |
+          npm install -g npm@latest
+          npm publish
