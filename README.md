@@ -9,6 +9,10 @@ API key from Free Currency API. If your base currency is USD, you can use the
 free tier. If you need to convert from other currencies, you might need a paid
 plan depending on your usage.
 
+If you have a paid plan on the related [Currency API](https://currencyapi.com),
+you can switch to it with the `--paid` flag (see
+[Using the paid Currency API](#-using-the-paid-currency-api) below).
+
 ## 🔐 API Key Authorization
 
 - Get your API key from [Free Currency API](https://freecurrencyapi.com)
@@ -17,6 +21,13 @@ plan depending on your usage.
 
 ```bash
 export FREECURRENCY_API_KEY=<your_api_key>
+```
+
+If you are using the paid [Currency API](https://currencyapi.com) with the
+`--paid` flag, export your key as `CURRENCY_API_KEY` instead:
+
+```bash
+export CURRENCY_API_KEY=<your_api_key>
 ```
 
 ## 🤔 Rationale
@@ -122,6 +133,28 @@ twice.
 All the data is stored as JSON files in your operating system’s cache path. For
 instance, on macOS this will be:
 `/Users/<your_user>/Library/Caches/expenses-cli-nodejs/`
+
+### 💳 Using the paid Currency API
+
+By default the tool talks to the free
+[Free Currency API](https://freecurrencyapi.com) at
+`https://api.freecurrencyapi.com`. If you have a paid plan on the related
+[Currency API](https://currencyapi.com), you can switch to its endpoint at
+`https://api.currencyapi.com` by passing the `--paid` flag:
+
+```bash
+export CURRENCY_API_KEY=<your_api_key>
+expenses --paid > report.csv
+```
+
+When `--paid` is set, the tool:
+
+- sends requests to `https://api.currencyapi.com/v3/historical`
+- reads the API key from the `CURRENCY_API_KEY` environment variable (instead of
+  `FREECURRENCY_API_KEY`)
+
+Cached rates are kept separate per backend, so switching between the free and
+paid endpoints never mixes up cached data.
 
 ## 🤝 Contributing
 
