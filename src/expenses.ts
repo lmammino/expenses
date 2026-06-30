@@ -3,7 +3,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { program } from 'commander'
 import { stringify } from 'csv-stringify/sync'
-import { getRate } from './rates.js'
+import { currencyApi, freeCurrencyApi, getRate } from './rates.js'
 import type { CommandOptions, ExpenseRecord } from './types.js'
 
 const packageJson = JSON.parse(
@@ -22,7 +22,13 @@ program
     'EUR',
   )
   .option('--no-header', 'Do not output a header row')
+  .option(
+    '--paid',
+    'Use the paid Currency API (api.currencyapi.com) instead of the free Free Currency API (api.freecurrencyapi.com). Requires the CURRENCY_API_KEY environment variable',
+    false,
+  )
   .action(async (opts: CommandOptions): Promise<void> => {
+    const rateProvider = opts.paid ? currencyApi : freeCurrencyApi
     const fileRegex =
       /(\d{4})-(\d{2})-(\d{2})-([\w_]+)-([\w_]+)-(\d+.\d+)-(\w{3}).pdf/
     const files = await readdir('.')
@@ -72,7 +78,7 @@ program
 
       let rate = 1
       if (lowerCurrency !== targetCurrency) {
-        rate = await getRate(date, lowerCurrency, targetCurrency)
+        rate = await getRate(date, lowerCurrency, targetCurrency, rateProvider)
       }
 
       const total = (numericAmount * rate).toFixed(2)
